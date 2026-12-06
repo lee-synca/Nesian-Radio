@@ -1,12 +1,14 @@
 /* Nesian FM service worker */
-const CACHE = 'nfm-v6';
+const CACHE = 'nfm-v7';
 const SHELL = [
   '/',
   '/about/',
   '/artists/',
   '/how-to-listen/',
   '/news/',
-  '/assets/site.css',
+  '/assets/nesian.css',
+  '/assets/nesian.js',
+  '/fonts/Shrikhand-Latin.woff2',
   '/manifest.json',
   '/wp-content/uploads/2026/04/NESIAN-FM-Transparent-300x127.png',
   '/wp-content/uploads/2026/04/NESIAN-FM-LOGO-512-x-512-px.png'
@@ -51,14 +53,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache-first, then network (and cache it).
+  // Static assets: serve from cache straight away, refresh the cache in the background.
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-      if (res && res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
-      }
-      return res;
+    caches.open(CACHE).then((cache) => cache.match(req).then((cached) => {
+      const fresh = fetch(req).then((res) => {
+        if (res && res.ok) cache.put(req, res.clone());
+        return res;
+      }).catch(() => cached);
+      return cached || fresh;
     }))
   );
 });
