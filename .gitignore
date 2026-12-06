@@ -4,6 +4,9 @@
 # Redundant archive (extracted into Shrikhand/)
 Shrikhand.zip
 
+# Local-only competitor analysis / strategy (not for the public site)
+competitor-analysis-dec-2026/
+
 # OS junk
 Thumbs.db
 .DS_Store
